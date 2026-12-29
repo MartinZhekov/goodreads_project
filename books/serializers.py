@@ -18,11 +18,11 @@ class BookSerializer(serializers.ModelSerializer):
 
     author = AuthorSerializer(read_only=True)
     author_id = serializers.PrimaryKeyRelatedField(queryset=Author.objects.all(), source='author', write_only=True)
-    genre = GenreSerializer(read_only=True)
+    genres = GenreSerializer(many=True, read_only=True)
 
     class Meta:
         model = Book
-        fields = ('id', 'title', 'description', 'author', 'author_id', 'genre',
+        fields = ('id', 'title', 'description', 'author', 'author_id', 'genres',
                   'publish_date', 'isbn', 'cover_image')
 
 class UserBookSerializer(serializers.ModelSerializer):
@@ -44,6 +44,14 @@ class UserBookSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({'rating': 'Rating must be between 1 and 5'})
 
         return value
+
+
+class BookReviewSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source='user.username', read_only=True)
+
+    class Meta:
+        model = UserBook
+        fields = ('username', 'rating', 'review', 'updated_at')
 
 
 

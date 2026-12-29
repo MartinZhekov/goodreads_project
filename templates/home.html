@@ -1,7 +1,64 @@
-<!DOCTYPE html>
-<html>
-<head><title>{{ title }}</title></head>
-<body>
-<h1>Welcome to {{ title }}</h1>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}BookShelf — Discover your next great read{% endblock %}
+
+{% block content %}
+<div class="bg-gr-brown text-white">
+  <div class="max-w-6xl mx-auto px-4 py-16 flex flex-col items-center text-center">
+    <h1 class="text-4xl font-bold mb-3">Discover your next great read.</h1>
+    <p class="text-gr-tan text-lg mb-8 max-w-xl">Track what you've read, discover new books, and see what your friends are reading.</p>
+    <div class="flex gap-3">
+      {% if user.is_authenticated %}
+        <a href="{% url 'book_list' %}" class="bg-gr-green hover:bg-green-700 text-white font-medium px-6 py-3 rounded transition-colors">Browse Books</a>
+        <a href="{% url 'my_shelf' %}" class="bg-white text-gr-brown font-medium px-6 py-3 rounded hover:bg-gr-cream transition-colors">My Shelf</a>
+      {% else %}
+        <a href="{% url 'register' %}" class="bg-gr-green hover:bg-green-700 text-white font-medium px-6 py-3 rounded transition-colors">Get Started</a>
+        <a href="{% url 'book_list' %}" class="bg-white text-gr-brown font-medium px-6 py-3 rounded hover:bg-gr-cream transition-colors">Browse Books</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if featured_books %}
+<div class="max-w-6xl mx-auto px-4 py-10">
+  <h2 class="text-xl font-bold text-gr-brown mb-5">Recently Added</h2>
+  <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
+    {% for book in featured_books %}
+      <a href="{% url 'book_detail' book.pk %}" class="group flex flex-col">
+        <div class="aspect-[2/3] rounded overflow-hidden shadow-sm mb-2 bg-gr-cream flex items-center justify-center">
+          {% if book.cover_image %}
+            <img src="{{ book.cover_image.url }}" alt="{{ book.title }}"
+                 class="w-full h-full object-cover group-hover:opacity-90 transition-opacity">
+          {% else %}
+            <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-gr-brown to-amber-800 p-2">
+              <span class="text-white text-center text-xs font-semibold leading-tight">{{ book.title|truncatechars:30 }}</span>
+            </div>
+          {% endif %}
+        </div>
+        <p class="text-xs font-medium text-gr-text line-clamp-2 leading-tight group-hover:text-gr-brown transition-colors">{{ book.title }}</p>
+        <p class="text-xs text-gr-muted">{{ book.author.name }}</p>
+      </a>
+    {% endfor %}
+  </div>
+  <div class="mt-6 text-center">
+    <a href="{% url 'book_list' %}" class="text-gr-green hover:underline text-sm font-medium">View all books →</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="bg-gr-cream border-t border-b border-gr-tan py-8 mt-4">
+  <div class="max-w-6xl mx-auto px-4 grid grid-cols-3 gap-4 text-center">
+    <div>
+      <p class="text-3xl font-bold text-gr-brown">{{ stats.books }}</p>
+      <p class="text-sm text-gr-muted mt-1">Books</p>
+    </div>
+    <div>
+      <p class="text-3xl font-bold text-gr-brown">{{ stats.members }}</p>
+      <p class="text-sm text-gr-muted mt-1">Members</p>
+    </div>
+    <div>
+      <p class="text-3xl font-bold text-gr-brown">{{ stats.reviews }}</p>
+      <p class="text-sm text-gr-muted mt-1">Reviews</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

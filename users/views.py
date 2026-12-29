@@ -1,5 +1,8 @@
-from django.shortcuts import render, get_object_or_404
-from django.contrib.auth import get_user_model
+from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib.auth import get_user_model, authenticate, login, logout
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.contrib import messages
 from rest_framework import generics
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -10,6 +13,53 @@ from users.models import Follow, ReadingChallenge
 from users.serializers import RegisterSerializer, FollowSerializer, ReadingChallengeSerializer, ActivitySerializer
 
 Users = get_user_model()
+
+
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect('book_list')
+    if request.method == 'POST':
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '')
+        user = authenticate(request, username=username, password=password)
+        if user:
+            login(request, user)
+            return redirect(request.GET.get('next', 'book_list'))
+        return render(request, 'auth/login.html', {'error': 'Invalid username or password.'})
+    return render(request, 'auth/login.html')
+
+
+def register_view(request):
+    if request.user.is_authenticated:
+        return redirect('book_list')
+    if request.method == 'POST':
+        username = request.POST.get('username', '').strip()
+        email = request.POST.get('email', '').strip()
+        password = request.POST.get('password', '')
+
+        errors = {}
+        if Users.objects.filter(username=username).exists():
+            errors.setdefault('username', []).append('Username already taken.')
+        try:
+            validate_password(password)
+        except ValidationError as e:
+            errors.setdefault('password', []).extend(e.messages)
+
+        if errors:
+            return render(request, 'auth/register.html', {'errors': errors})
+
+        user = Users.objects.create_user(username=username, email=email, password=password)
+        login(request, user)
+        messages.success(request, f'Welcome, {username}!')
+        return redirect('book_list')
+
+    return render(request, 'auth/register.html')
+
+
+def logout_view(request):
+    if request.method == 'POST':
+        logout(request)
+    return redirect('home')
 
 class RegisterView(generics.CreateAPIView):
     queryset = Users.objects.all()

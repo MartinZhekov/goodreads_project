@@ -1,0 +1,43 @@
+<div id="shelf-widget" class="flex flex-wrap gap-2 items-center">
+  {% if user.is_authenticated %}
+    {% for status_val, status_label in shelf_choices %}
+      <form method="post" action="{% url 'shelf_update' book.pk %}"
+            hx-post="{% url 'shelf_update' book.pk %}"
+            hx-target="#shelf-widget"
+            hx-swap="outerHTML">
+        {% csrf_token %}
+        <input type="hidden" name="status" value="{{ status_val }}">
+        <button type="submit"
+          class="px-4 py-2 rounded border text-sm font-medium transition-colors
+            {% if user_book and user_book.status == status_val %}
+              bg-gr-brown text-white border-gr-brown
+            {% else %}
+              bg-white text-gr-text border-gr-tan hover:border-gr-brown hover:text-gr-brown
+            {% endif %}">
+          {{ status_label }}
+        </button>
+      </form>
+    {% endfor %}
+
+    {% if user_book %}
+      <form method="post" action="{% url 'shelf_remove' book.pk %}"
+            hx-post="{% url 'shelf_remove' book.pk %}"
+            hx-target="#shelf-widget"
+            hx-swap="outerHTML">
+        {% csrf_token %}
+        <button type="submit"
+          class="px-3 py-2 rounded border border-red-200 text-red-500 text-sm hover:bg-red-50 transition-colors">
+          Remove
+        </button>
+      </form>
+      <span class="text-xs text-gr-muted self-center">
+        Currently: <strong>{{ user_book.get_status_display }}</strong>
+      </span>
+    {% endif %}
+  {% else %}
+    <a href="{% url 'login' %}"
+       class="px-4 py-2 rounded border border-gr-tan text-sm text-gr-green hover:border-gr-green transition-colors">
+      Sign in to add to shelf
+    </a>
+  {% endif %}
+</div>

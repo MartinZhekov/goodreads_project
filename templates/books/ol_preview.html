@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — BookShelf{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-10">
+
+  <p class="text-sm text-gr-muted mb-6">
+    <a href="{% url 'book_list' %}" class="hover:underline text-gr-green">Browse</a>
+  </p>
+
+  <div class="bg-white rounded-lg border border-gr-tan shadow-sm p-8">
+
+    <div class="flex gap-6">
+      <div class="flex-shrink-0 w-28">
+        <div class="aspect-[2/3] rounded overflow-hidden shadow-sm bg-gr-cream flex items-center justify-center">
+          <img src="{{ cover_url }}"
+               alt="{{ title }}"
+               class="w-full h-full object-cover"
+               onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center bg-gradient-to-br from-gr-brown to-amber-800 p-2\'><span class=\'text-white text-xs text-center leading-tight font-semibold\'>{{ title|truncatechars:30 }}</span></div>'">
+        </div>
+      </div>
+
+      <div class="flex-1">
+        <div class="inline-block bg-gr-cream border border-gr-tan text-gr-muted text-xs font-medium px-2 py-0.5 rounded mb-3">
+          Not yet in catalog
+        </div>
+
+        <h1 class="text-2xl font-bold text-gr-brown mb-1">{{ title }}</h1>
+        <p class="text-gr-muted mb-1">by {{ author }}</p>
+        <p class="text-xs text-gr-muted mb-4">ISBN: {{ isbn }}{% if publish_date %} · {{ publish_date }}{% endif %}</p>
+
+        {% if description %}
+          <p class="text-sm text-gr-text leading-relaxed mb-5 max-w-prose">{{ description }}</p>
+        {% endif %}
+
+        {% if already_imported and existing_book %}
+          <p class="text-sm text-gr-muted mb-3">This book is already in the catalog. Add it to your shelf:</p>
+          <div class="flex flex-wrap gap-2">
+            {% for status_val, status_label in shelf_choices %}
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="status" value="{{ status_val }}">
+                <button type="submit"
+                  class="px-4 py-2 rounded border border-gr-tan text-sm font-medium hover:border-gr-brown hover:text-gr-brown transition-colors bg-white text-gr-text">
+                  {{ status_label }}
+                </button>
+              </form>
+            {% endfor %}
+          </div>
+
+        {% elif user.is_authenticated %}
+          <p class="text-sm text-gr-muted mb-3">Add to your shelf — the book will be imported automatically:</p>
+          <div class="flex flex-wrap gap-3">
+            {% for status_val, status_label in shelf_choices %}
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="status" value="{{ status_val }}">
+                <button type="submit"
+                  class="px-5 py-2.5 rounded border text-sm font-medium transition-colors
+                    {% if status_val == 'to_read' %}bg-gr-brown text-white border-gr-brown hover:bg-amber-900
+                    {% elif status_val == 'reading' %}bg-gr-green text-white border-gr-green hover:bg-green-700
+                    {% else %}bg-white text-gr-text border-gr-tan hover:border-gr-brown hover:text-gr-brown{% endif %}">
+                  {% if status_val == 'to_read' %}📚 Want to Read
+                  {% elif status_val == 'reading' %}📖 Currently Reading
+                  {% else %}✓ Read{% endif %}
+                </button>
+              </form>
+            {% endfor %}
+          </div>
+
+        {% else %}
+          <p class="text-sm text-gr-muted">
+            <a href="{% url 'login' %}" class="text-gr-green hover:underline font-medium">Sign in</a> to add this book to your shelf.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

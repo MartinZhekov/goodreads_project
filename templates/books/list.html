@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Browse Books — BookShelf{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <h1 class="text-2xl font-bold text-gr-brown">
+      {% if search %}Results for "{{ search }}"{% else %}Browse Books{% endif %}
+    </h1>
+    <form method="get" class="flex sm:hidden">
+      <input type="text" name="search" value="{{ search }}" placeholder="Search…"
+        class="flex-1 px-3 py-2 border border-gr-tan rounded-l text-sm focus:outline-none focus:ring-2 focus:ring-gr-brown">
+      <button type="submit" class="bg-gr-brown text-white px-3 py-2 rounded-r text-sm">Go</button>
+    </form>
+  </div>
+
+  {% if page_obj.object_list %}
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
+      {% for book in page_obj %}
+        <a href="{% url 'book_detail' book.pk %}" class="group flex flex-col">
+          <div class="aspect-[2/3] rounded overflow-hidden shadow-sm mb-2 bg-gr-cream flex items-center justify-center">
+            {% if book.cover_image %}
+              <img src="{{ book.cover_image.url }}" alt="{{ book.title }}"
+                   class="w-full h-full object-cover group-hover:opacity-90 transition-opacity">
+            {% else %}
+              <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-gr-brown to-amber-800 p-3">
+                <span class="text-white text-center text-sm font-semibold leading-tight">{{ book.title|truncatechars:40 }}</span>
+              </div>
+            {% endif %}
+          </div>
+          <p class="text-sm font-semibold text-gr-text group-hover:text-gr-brown transition-colors line-clamp-2 leading-tight">{{ book.title }}</p>
+          <p class="text-xs text-gr-muted mt-0.5">{{ book.author.name }}</p>
+          {% if book.avg_rating %}
+            <div class="flex items-center gap-1 mt-1">
+              <span class="text-amber-500 text-xs">★</span>
+              <span class="text-xs text-gr-muted">{{ book.avg_rating|floatformat:1 }}</span>
+            </div>
+          {% endif %}
+        </a>
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <div class="flex justify-center gap-2 mt-10">
+        {% if page_obj.has_previous %}
+          <a href="?{% if search %}search={{ search }}&{% endif %}page={{ page_obj.previous_page_number }}"
+             class="px-3 py-1.5 border border-gr-tan rounded text-sm hover:bg-gr-cream transition-colors">← Prev</a>
+        {% endif %}
+        <span class="px-3 py-1.5 text-sm text-gr-muted">
+          Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+          <a href="?{% if search %}search={{ search }}&{% endif %}page={{ page_obj.next_page_number }}"
+             class="px-3 py-1.5 border border-gr-tan rounded text-sm hover:bg-gr-cream transition-colors">Next →</a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+  {% else %}
+    <div class="text-center py-20 text-gr-muted">
+      <p class="text-lg">No books found{% if search %} for "{{ search }}"{% endif %}.</p>
+      {% if search %}
+        <a href="{% url 'book_list' %}" class="text-gr-green hover:underline text-sm mt-2 inline-block">Clear search</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

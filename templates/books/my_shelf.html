@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}My Books — BookShelf{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8">
+  <h1 class="text-2xl font-bold text-gr-brown mb-6">{{ user.username }}'s Books</h1>
+
+  <div class="flex gap-1 border-b border-gr-tan mb-6">
+    {% for tab_val, tab_label in shelf_choices %}
+      <a href="?status={{ tab_val }}"
+         class="px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px
+           {% if current_status == tab_val %}border-gr-brown text-gr-brown{% else %}border-transparent text-gr-muted hover:text-gr-text{% endif %}">
+        {{ tab_label }}
+        <span class="ml-1 text-xs text-gr-muted">
+          ({% if tab_val == 'to_read' %}{{ to_read_count }}{% elif tab_val == 'reading' %}{{ reading_count }}{% else %}{{ read_count }}{% endif %})
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+
+  {% if user_books %}
+    <div class="space-y-3">
+      {% for ub in user_books %}
+        <div class="bg-white rounded-lg border border-gr-tan p-4 flex gap-4 shadow-sm">
+          <a href="{% url 'book_detail' ub.book.pk %}" class="flex-shrink-0 w-12">
+            <div class="aspect-[2/3] rounded overflow-hidden bg-gr-cream flex items-center justify-center">
+              {% if ub.book.cover_image %}
+                <img src="{{ ub.book.cover_image.url }}" alt="" class="w-full h-full object-cover">
+              {% else %}
+                <div class="w-full h-full bg-gradient-to-br from-gr-brown to-amber-800 flex items-center justify-center p-1">
+                  <span class="text-white text-xs text-center leading-none">{{ ub.book.title|first }}</span>
+                </div>
+              {% endif %}
+            </div>
+          </a>
+          <div class="flex-1 min-w-0">
+            <a href="{% url 'book_detail' ub.book.pk %}" class="font-semibold text-gr-brown hover:underline text-sm leading-tight block">{{ ub.book.title }}</a>
+            <p class="text-xs text-gr-muted mt-0.5">{{ ub.book.author.name }}</p>
+            {% if ub.rating %}
+              <div class="flex items-center gap-0.5 mt-1 text-amber-500 text-xs">
+                {% with ub.rating|floatformat:0 as stars %}
+                  {% for i in "12345" %}{% if forloop.counter <= stars|add:0 %}★{% else %}☆{% endif %}{% endfor %}
+                {% endwith %}
+                <span class="text-gr-muted ml-1">{{ ub.rating }}</span>
+              </div>
+            {% endif %}
+            {% if ub.review %}
+              <p class="text-xs text-gr-text mt-1 line-clamp-2 leading-relaxed">{{ ub.review }}</p>
+            {% endif %}
+          </div>
+          <div class="text-xs text-gr-muted text-right flex-shrink-0">
+            {{ ub.updated_at|date:"M j, Y" }}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-16 text-gr-muted">
+      <p class="text-lg mb-2">No books here yet.</p>
+      <a href="{% url 'book_list' %}" class="text-gr-green hover:underline text-sm">Browse books to add →</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

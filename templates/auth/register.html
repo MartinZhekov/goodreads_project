@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Join BookShelf{% endblock %}
+
+{% block content %}
+<div class="min-h-[calc(100vh-10rem)] flex items-center justify-center py-12 px-4">
+  <div class="w-full max-w-sm">
+    <div class="bg-white rounded-lg shadow-md border border-gr-tan p-8">
+      <h1 class="text-2xl font-bold text-gr-brown mb-6 text-center">Create Account</h1>
+
+      {% if errors %}
+        <div class="bg-red-50 border border-red-300 text-red-700 text-sm px-4 py-3 rounded mb-4 space-y-1">
+          {% for field, msgs in errors.items %}
+            {% for msg in msgs %}
+              <div>{{ msg }}</div>
+            {% endfor %}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <div>
+          <label class="block text-sm font-medium text-gr-text mb-1" for="username">Username</label>
+          <input
+            type="text" id="username" name="username" required autofocus
+            value="{{ request.POST.username }}"
+            class="w-full px-3 py-2 border border-gr-tan rounded focus:outline-none focus:ring-2 focus:ring-gr-brown text-sm"
+          >
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gr-text mb-1" for="email">Email</label>
+          <input
+            type="email" id="email" name="email"
+            value="{{ request.POST.email }}"
+            class="w-full px-3 py-2 border border-gr-tan rounded focus:outline-none focus:ring-2 focus:ring-gr-brown text-sm"
+          >
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gr-text mb-1" for="password">Password</label>
+          <input
+            type="password" id="password" name="password" required
+            class="w-full px-3 py-2 border border-gr-tan rounded focus:outline-none focus:ring-2 focus:ring-gr-brown text-sm"
+          >
+        </div>
+        <button type="submit"
+          class="w-full bg-gr-green hover:bg-green-700 text-white font-medium py-2 rounded transition-colors text-sm">
+          Create Account
+        </button>
+      </form>
+
+      <p class="mt-4 text-center text-sm text-gr-muted">
+        Already a member?
+        <a href="{% url 'login' %}" class="text-gr-green hover:underline font-medium">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

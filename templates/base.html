@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}BookShelf{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gr: {
+              brown:   '#382110',
+              beige:   '#f4f1ea',
+              cream:   '#ede8da',
+              tan:     '#c8b89a',
+              green:   '#407336',
+              text:    '#333333',
+              muted:   '#767676',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gr-beige text-gr-text min-h-screen flex flex-col">
+
+  <nav class="bg-gr-brown text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="/" class="text-xl font-bold tracking-tight hover:text-gr-tan transition-colors">
+        BookShelf
+      </a>
+
+      <form method="get" action="{% url 'book_list' %}" class="hidden md:flex flex-1 mx-8">
+        <input
+          type="text"
+          name="search"
+          value="{{ request.GET.search }}"
+          placeholder="Search books, authors…"
+          class="w-full max-w-md px-3 py-1.5 rounded-l text-gr-text text-sm focus:outline-none"
+        >
+        <button type="submit" class="bg-gr-tan hover:bg-amber-300 text-gr-brown px-3 py-1.5 rounded-r text-sm font-medium transition-colors">
+          Search
+        </button>
+      </form>
+
+      <div class="flex items-center gap-4 text-sm">
+        <a href="{% url 'book_list' %}" class="hover:text-gr-tan transition-colors">Browse</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'my_shelf' %}" class="hover:text-gr-tan transition-colors">My Books</a>
+          <div class="flex items-center gap-2">
+            <span class="text-gr-tan font-medium">{{ user.username }}</span>
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="hover:text-gr-tan transition-colors">Sign out</button>
+            </form>
+          </div>
+        {% else %}
+          <a href="{% url 'login' %}" class="hover:text-gr-tan transition-colors">Sign in</a>
+          <a href="{% url 'register' %}" class="bg-gr-green hover:bg-green-700 px-3 py-1 rounded text-white text-sm transition-colors">Join</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  {% if messages %}
+    <div class="max-w-6xl mx-auto px-4 mt-4 w-full">
+      {% for message in messages %}
+        <div class="px-4 py-3 rounded mb-2 text-sm
+          {% if message.tags == 'error' %}bg-red-100 text-red-800 border border-red-300
+          {% elif message.tags == 'success' %}bg-green-100 text-green-800 border border-green-300
+          {% else %}bg-blue-100 text-blue-800 border border-blue-300{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="bg-gr-brown text-gr-tan text-xs text-center py-4 mt-8">
+    BookShelf &copy; 2026
+  </footer>
+
+</body>
+</html>
